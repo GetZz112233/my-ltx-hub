@@ -1,0 +1,27 @@
+# Worker / build sources that must not be published as static assets
+functions/
+src/
+scripts/
+.github/
+node_modules/
+.pnpm-store/
+.git/
+.wrangler/
+dist/
+.dev.vars
+
+# Project metadata
+.assetsignore
+.gitignore
+package.json
+package-lock.json
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+wrangler.toml
+README.md
+_routes.json
+
+# Archives and logs
+*.zip
+*.log

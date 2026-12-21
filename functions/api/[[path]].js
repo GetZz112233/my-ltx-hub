@@ -1,5 +1,5 @@
 /**
- * Jasna-LTX API —— Cloudflare Pages Functions（同域 /api/*）
+ * Jasna-LTX API —— 同域 /api/* 处理器（由 src/worker.js 调用）
  * 数据存 KV 绑定 LTX_KV
  */
 const CORS = {

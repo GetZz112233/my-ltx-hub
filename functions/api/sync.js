@@ -1,5 +1,6 @@
-// POST /api/sync  -> 触发 GitHub Actions 更新工作流
-const REPO = 'DowenAI/jasna-ltx-site';
+// POST /api/sync  -> 触发当前仓库的 GitHub Actions 更新工作流
+// 仓库可在 wrangler.toml 的 [vars] GITHUB_REPO 中覆盖。
+const DEFAULT_REPO = 'longsu2122-ctrl/my-ltx-hub';
 const WF = 'sync.yml';
 
 export async function onRequestPost({ env }) {
@@ -7,6 +8,7 @@ export async function onRequestPost({ env }) {
   if (!token) {
     return json({ ok: false, error: '服务器未配置 GITHUB_TOKEN' }, 500);
   }
+  const REPO = env.GITHUB_REPO || DEFAULT_REPO;
   try {
     const r = await fetch(
       `https://api.github.com/repos/${REPO}/actions/workflows/${WF}/dispatches`,

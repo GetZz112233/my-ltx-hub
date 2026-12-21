@@ -1,9 +1,12 @@
 {
   "name": "jasna-ltx-site",
   "private": true,
-  "description": "Jasna-LTX static site + Pages Functions API",
+  "type": "module",
+  "description": "Jasna-LTX static site + Workers API",
   "scripts": {
-    "deploy": "wrangler pages deploy . --project-name=jasna-ltx --branch=main"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node scripts/test-worker.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.165.0"

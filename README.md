@@ -36,10 +36,14 @@ jasna-ltx/
 │   └── movies.json             # 核心数据库（包含资源详情、评分、字幕与时间戳）
 ├── scripts/
 │   └── sync.js                 # 全自动数据更新同步引擎
+├── functions/
+│   └── api/                    # /api/* 处理器（由 src/worker.js 调用）
+├── src/
+│   └── worker.js               # Cloudflare Worker 入口：静态资源 + API 路由
 ├── .github/
 │   └── workflows/
-│       └── sync.yml            # GitHub Actions 云端定时作业（每 6 小时自动跑）
-├── wrangler.toml               # Cloudflare Pages 配置文件
+│       └── sync.yml            # GitHub Actions 云端定时作业
+├── wrangler.toml               # Cloudflare Workers 配置（静态资源 + KV）
 └── README.md
 ```
 
@@ -60,20 +64,34 @@ jasna-ltx/
    git push -u origin main
    ```
 
-### 第二步：在 Cloudflare Pages 绑定上线（终身免费）
+### 第二步：在 Cloudflare Workers 绑定上线（推荐方式）
+
+> 本站点现在以 **Workers + Static Assets** 的方式部署，`npx wrangler deploy` 是正确命令。
+> 不要再用 `wrangler pages deploy`，也不要把这个仓库连接到 Pages 项目。
 
 1. 登录 [Cloudflare 控制台](https://dash.cloudflare.com/)。
-2. 点击左侧导航栏的 **“Workers 和 Pages”** -> **“创建”** -> 切换到 **“Pages”** 标签页。
-3. 选择 **“连接到 Git”**，选中你刚才新建的 `my-ltx-hub` 仓库。
-4. 在构建配置中：
-   - **框架预设**：选择 `None`（无）
-   - **构建输出目录**：填写 `.`（直接留空或输入一个点）
-5. 点击 **“保存并部署”**。
-   - 约 10 秒后，Cloudflare 就会生成一个属于你的专属公网网址（例如 `https://my-ltx-hub.pages.dev`）。
+2. 进入 **Workers 和 Pages**，选择 **创建** -> **Worker** -> **连接到 Git**，选中 `my-ltx-hub` 仓库。
+3. 构建配置：
+   - **构建命令**：留空（本项目是纯静态文件，不需要构建）
+   - **部署命令**：`npx wrangler deploy`（默认值即可，它会读取根目录的 `wrangler.toml`）
+   - **根目录**：留空
+4. 确认 `wrangler.toml` 里的 `name`（当前为 `jasna-ltx`）与 Cloudflare 上这个 Worker 的名称一致，然后保存并部署。
+   - 部署成功后，公网网址形如 `https://jasna-ltx.<你的子域>.workers.dev`。
+5. 首次部署后，还需要在 Worker 的 **设置 -> 变量和密钥** 中添加运行时密钥：
+   - `GITHUB_TOKEN`：用于 `/api/sync` 手动触发更新，需有当前仓库的 Actions 写权限。
+   - KV 绑定 `LTX_KV` 已写在 `wrangler.toml` 中，部署时会自动创建/更新。
+
+本地预览与手动部署（可选，需 Node.js 22.19 或更新版本）：
+
+```bash
+npm install
+npm run dev       # 本地预览，含 /api 路由
+npm run deploy    # 手动部署到 Cloudflare（需先 npx wrangler login）
+```
 
 ### 第三步：享受全自动同步
 
 - 从此之后，**你完全不需要任何手动操作**！
 - 位于 `.github/workflows/sync.yml` 的 GitHub 定时机器人会在云端每 6 小时自动运行 `sync.js`。
 - 一旦检测到有新片发布，机器人会自动更新数据并提交到你的 GitHub。
-- Cloudflare 会在 10 秒内自动检测到 GitHub 变动，完成新资源的自动上线发布！
+- Cloudflare Workers 会自动检测到 GitHub 变动，完成新资源的自动上线发布！
