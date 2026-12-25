@@ -10,6 +10,4 @@ run_worker_first = ["/api", "/api/*"]
 [vars]
 GITHUB_REPO = "longsu2122-ctrl/my-ltx-hub"
 
-[[kv_namespaces]]
-binding = "LTX_KV"
-id = "a803c3a1aed942e8b8435b6eb73765e3"
+
